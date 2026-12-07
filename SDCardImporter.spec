@@ -1,26 +1,30 @@
 # -*- mode: python ; coding: utf-8 -*-
-import os
-from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
+# EazySD 1.1: native window (pywebview) + web UI in ui/
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 block_cipher = None
 
-# Collect all customtkinter assets (themes, images)
-ctk_datas = collect_data_files('customtkinter', include_py_files=False)
+datas = [('ui', 'ui')]
+datas += collect_data_files('webview', subdir='js')     # pywebview's own JS (not bundled by its hook on macOS)
+
+hiddenimports = [
+    'webview', 'webview.platforms.cocoa', 'webview.http', 'bottle', 'proxy_tools',
+    'objc', 'AppKit', 'Foundation', 'WebKit', 'Quartz', 'Security', 'UniformTypeIdentifiers',
+    'PyObjCTools', 'PyObjCTools.AppHelper',
+    'PIL', 'PIL.Image', 'PIL.ImageOps',
+]
+hiddenimports += collect_submodules('webview.platforms', filter=lambda n: n.endswith('cocoa'))
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=ctk_datas,
-    hiddenimports=[
-        'customtkinter',
-        'PIL',
-        'PIL._tkinter_finder',
-    ],
+    datas=datas,
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['customtkinter', 'tkinter', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6', 'gi', 'clr', 'cefpython3'],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
     cipher=block_cipher,
@@ -38,7 +42,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -53,7 +57,7 @@ coll = COLLECT(
     a.zipfiles,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     name='EazySD',
 )
@@ -65,8 +69,10 @@ app = BUNDLE(
     bundle_identifier='com.eazysd.app',
     info_plist={
         'NSHighResolutionCapable': True,
-        'CFBundleShortVersionString': '1.0.0',
+        'CFBundleShortVersionString': '1.1.0',
+        'CFBundleVersion': '1.1.0',
         'CFBundleName': 'EazySD',
-        'NSRequiresAquaSystemAppearance': False,
+        'NSRequiresAquaSystemAppearance': True,
+        'LSMinimumSystemVersion': '11.0',
     },
 )

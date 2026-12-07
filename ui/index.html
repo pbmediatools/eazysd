@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EazySD</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="toolbar pywebview-drag-region">
+    <div class="tb-project">
+      <label class="sr" for="project">Project name</label>
+      <input id="project" class="project-input" placeholder="Name this project" spellcheck="false" autocomplete="off">
+      <button id="openExisting" class="icon-btn" type="button" aria-label="Open an existing project" title="Open an existing project">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"></path></svg>
+      </button>
+    </div>
+    <span id="tbStatus" class="tb-status"></span>
+    <span class="spacer pywebview-drag-region"></span>
+    <button id="updatePill" class="update-pill" type="button" hidden></button>
+    <div class="seg" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" id="tabImport" class="on" aria-selected="true">Import</button>
+      <button type="button" role="tab" id="tabBatch" aria-selected="false">Batch Proxies</button>
+    </div>
+  </header>
+
+  <!-- ============================== IMPORT ============================== -->
+  <div id="importView" class="body">
+    <div id="setupView" class="setup"></div>
+
+    <aside class="sidebar" id="reviewSidebar">
+      <section>
+        <h2>Card</h2>
+        <div id="cards" class="list"></div>
+      </section>
+      <section>
+        <h2>Project</h2>
+        <div id="projSummary" class="list"></div>
+      </section>
+      <section>
+        <h2>Copy to</h2>
+        <div id="dests" class="list"></div>
+      </section>
+      <button id="changeSetup" class="link-btn" type="button">Change card, project or destination…</button>
+    </aside>
+
+    <main class="main" id="reviewMain">
+      <div class="main-head">
+        <div id="filterTabs" class="seg filters" role="tablist" aria-label="Show"></div>
+        <span id="listSub" class="muted small"></span>
+        <span class="spacer"></span>
+        <label class="sr" for="filter">Filter clips</label>
+        <input id="filter" class="filter" placeholder="Filter" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="table-wrap">
+        <div class="table">
+          <div class="thead grid">
+            <span></span><span>Clip</span><span>Renamed to</span><span>Type</span><span>Length</span><span>Status</span>
+          </div>
+          <div id="rows" role="listbox" aria-label="Clips" aria-multiselectable="true" tabindex="0"></div>
+        </div>
+        <div id="empty" class="empty" hidden></div>
+      </div>
+    </main>
+
+    <aside id="inspector" class="inspector"></aside>
+  </div>
+
+  <!-- ============================== BATCH =============================== -->
+  <div id="batchView" class="body" hidden>
+    <aside class="sidebar">
+      <section>
+        <h2>Folder</h2>
+        <div id="batchSource" class="list"></div>
+      </section>
+      <section>
+        <h2>Save proxies to</h2>
+        <div id="batchOutput" class="list"></div>
+      </section>
+      <section>
+        <div class="switch-row">
+          <span>Include subfolders</span>
+          <button id="batchRecurse" class="switch" type="button" role="switch" aria-checked="true" aria-label="Include subfolders"><span></span></button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="main-head">
+        <h1>Batch proxies</h1>
+        <span id="batchSub" class="muted small"></span>
+      </div>
+      <div class="table-wrap">
+        <div class="table">
+          <div class="thead grid batch-grid">
+            <span>Clip</span><span>Folder</span><span>Proxy</span><span>Status</span>
+          </div>
+          <div id="batchRows"></div>
+        </div>
+        <div id="batchEmpty" class="empty"></div>
+      </div>
+    </main>
+
+    <aside id="batchInspector" class="inspector"></aside>
+  </div>
+
+  <footer id="footer" class="footer"></footer>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody" class="sheet-body"></div>
+    <div id="modalButtons" class="sheet-buttons"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

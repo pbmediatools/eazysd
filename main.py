@@ -1,12 +1,8 @@
-import customtkinter as ctk
-from app import SDImporterApp
+import webapp
 
 
 def main():
-    ctk.set_appearance_mode("dark")
-    ctk.set_default_color_theme("blue")
-    app = SDImporterApp()
-    app.mainloop()
+    webapp.main()
 
 
 if __name__ == "__main__":

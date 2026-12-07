@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import datetime
+import json
 import queue
 import threading
 import tkinter as tk
+import urllib.request
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox
 from typing import List, Optional, Set
@@ -20,6 +23,12 @@ from importer import (
     start_proxy_batch,
     generate_thumbnail,
 )
+
+_CURRENT_VERSION  = "1.0.0"
+_RELEASES_API     = "https://api.github.com/repos/pbmediatools/eazysd/releases/latest"
+
+def _parse_version(v: str) -> tuple:
+    return tuple(int(x) for x in v.lstrip("v").split("."))
 
 # Thumbnail grid constants
 _GRID_COLS = 4
@@ -149,6 +158,37 @@ class SDImporterApp(ctk.CTk):
 
         # ── Build Batch Proxies tab ──────────────────────────────────────────
         self._build_batch_proxy_tab()
+
+        # Check for updates in background — 2 s delay so UI is fully ready
+        self.after(2000, lambda: threading.Thread(
+            target=self._check_for_update, daemon=True
+        ).start())
+
+    # =======================================================================
+    # Update check
+    # =======================================================================
+
+    def _check_for_update(self):
+        try:
+            req = urllib.request.Request(
+                _RELEASES_API, headers={"User-Agent": "EazySD-updater"}
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read())
+            latest_tag   = data.get("tag_name", "")
+            download_url = data.get("html_url", "")
+            if _parse_version(latest_tag) > _parse_version(_CURRENT_VERSION):
+                self.after(0, lambda: self._show_update_dialog(latest_tag, download_url))
+        except Exception:
+            pass
+
+    def _show_update_dialog(self, latest_version: str, download_url: str):
+        if messagebox.askyesno(
+            "Update Available",
+            f"EazySD {latest_version} is available (you have v{_CURRENT_VERSION}).\n\n"
+            "Open the download page?",
+        ):
+            webbrowser.open(download_url)
 
     # =======================================================================
     # UI: Project Setup
@@ -1370,7 +1410,10 @@ class SDImporterApp(ctk.CTk):
 
         elif t == 'copy_dest_done':
             dp   = Path(ev['destination'])
-            self._append_log(f"  ✓  {dp.parent.name}/{dp.name}/{ev['new_name']}", "success")
+            if ev.get('skipped'):
+                self._append_log(f"  =  {dp.parent.name}/{dp.name}/{ev['new_name']}  (already imported)", "info")
+            else:
+                self._append_log(f"  ✓  {dp.parent.name}/{dp.name}/{ev['new_name']}", "success")
 
         elif t == 'copy_dest_error':
             self._append_log(f"  ✗  {Path(ev['destination']).name}: {ev['error']}", "error")
@@ -1415,7 +1458,9 @@ class SDImporterApp(ctk.CTk):
                 elapsed  = ev['elapsed_seconds']
                 n_errors = ev['errors'] + ev.get('proxy_errors', 0)
                 proxies  = ev.get('proxies_done', 0)
+                skipped  = ev.get('skipped', 0)
                 p_note   = f", {proxies} proxies" if proxies else ""
+                p_note  += f", {skipped} already imported" if skipped else ""
                 level    = "success" if n_errors == 0 else "warning"
                 self._append_log(
                     f"Done — {ev['copied']} file(s) copied{p_note}, {n_errors} error(s), {elapsed:.1f}s",
@@ -1430,6 +1475,8 @@ class SDImporterApp(ctk.CTk):
                                            f"{n_errors} error(s):\n\n{detail}")
                 else:
                     msg = f"All {ev['copied']} file(s) imported in {elapsed:.1f}s."
+                    if skipped:
+                        msg += f"\n{skipped} file(s) were already in the project and skipped."
                     if proxies:
                         msg += f"\n{proxies} proxy file(s) created."
                     messagebox.showinfo("Import Complete", msg)

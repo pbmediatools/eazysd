@@ -5,3 +5,7 @@ __pycache__/
 *.pyo
 *.DS_Store
 *.pkg
+_test_footage/
+_backup_*/
+.claude/
+Install Stageshow skill.command
